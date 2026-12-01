@@ -197,7 +197,7 @@ export default function PublisherView() {
                                         <td>{article.date || "-"}</td>
                                         <td>
                                             <div className="pubdash__actions">
-                                                {article.status !== "published" && (
+                                                {article.status === "approved" && (
                                                     <button type="button" className="dbtn dbtn--good" onClick={() => publishStory(article.id)} disabled={Boolean(busyId)}>
                                                         {busyId === article.id ? "Publishing..." : "Publish"}
                                                     </button>

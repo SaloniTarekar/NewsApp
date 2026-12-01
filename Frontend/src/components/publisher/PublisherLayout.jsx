@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ROLE_LABELS } from '../../data/roles';
 import '../../style/Dashboard.css';
@@ -5,7 +6,14 @@ import './publisher.css';
 
 const linkClass = ({ isActive }) => `pub-link${isActive ? ' is-active' : ''}`;
 
-export default function PublisherLayout({ session, title, subtitle, children }) {
+export default function PublisherLayout({ session, title, subtitle, children, onLogout }) {
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    const handleLogout = async () => {
+        setLoggingOut(true);
+        await onLogout();
+    };
+
     return (
         <div className="dash">
             <header className="dash__bar">
@@ -25,6 +33,9 @@ export default function PublisherLayout({ session, title, subtitle, children }) 
                             <span className="dash__name">{session.user.name}</span>
                             <span className="dash__role">{ROLE_LABELS[session.user.role] || session.user.role}</span>
                         </Link>
+                        <button type="button" className="dbtn" onClick={handleLogout} disabled={loggingOut}>
+                            {loggingOut ? 'Logging out...' : 'Log out'}
+                        </button>
                     </div>
                 </div>
             </header>

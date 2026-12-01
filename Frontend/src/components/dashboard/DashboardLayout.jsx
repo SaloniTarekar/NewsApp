@@ -37,8 +37,14 @@ function HeroClock() {
     );
 }
 
-export default function DashboardLayout({ session, title, subtitle, side, children }) {
+export default function DashboardLayout({ session, title, subtitle, side, children, onLogout }) {
     const { name, role } = session.user;
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    const handleLogout = async () => {
+        setLoggingOut(true);
+        await onLogout();
+    };
 
     return (
         <div className="dash">
@@ -56,6 +62,9 @@ export default function DashboardLayout({ session, title, subtitle, side, childr
                             <span className="dash__name">{name}</span>
                             <span className="dash__role">{role}</span>
                         </Link>
+                        <button type="button" className="dbtn" onClick={handleLogout} disabled={loggingOut}>
+                            {loggingOut ? 'Logging out...' : 'Log out'}
+                        </button>
                     </div>
                 </div>
             </header>

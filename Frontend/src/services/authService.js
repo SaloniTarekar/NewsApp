@@ -47,6 +47,14 @@ export async function login({ email, password }) {
   }
 }
 
+export async function logoutSession() {
+  try {
+    await api.post("/auth/logout");
+  } catch (err) {
+    throw new Error(getErrorMessage(err, "Could not revoke the server session."));
+  }
+}
+
 export async function register({ name, email, phone = "", password, role = "reader"}) {
   const body = {
     fullName: name.trim(),

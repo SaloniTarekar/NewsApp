@@ -4,14 +4,15 @@ import { ArticlesProvider } from './context/ArticlesContext';
 import { ActivityProvider } from './context/ActivityContext';
 import { BookmarksProvider } from './context/BookmarksContext';
 import { NewsProvider } from './context/NewsContext';
-import { getSession, clearSession } from './services/authService';
+import { getSession, clearSession, logoutSession } from './services/authService';
 import useSessionCheck from './hooks/useSessionCheck';
 import useRoleAlerts from './hooks/useRoleAlerts';
-import { AlertProvider } from './context/AlertContext';
+import { AlertProvider, useAlert } from './context/AlertContext';
 import { SESSION_EXPIRED_EVENT } from './services/axiosInstance';
 
 function AppContent() {
   const [session, setSession] = useState(getSession());
+  const { showAlert } = useAlert();
 
   useSessionCheck(session, setSession);
 
@@ -22,9 +23,15 @@ function AppContent() {
   }, []);
   useRoleAlerts(session);
 
-  const handleLogout = () => {
-    clearSession();
-    setSession(null);
+  const handleLogout = async () => {
+    try {
+      await logoutSession();
+    } catch (error) {
+      showAlert(`Signed out locally, but the server session could not be revoked: ${error.message}`, 'danger');
+    } finally {
+      clearSession();
+      setSession(null);
+    }
   };
 
   return (
