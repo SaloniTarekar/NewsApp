@@ -1,4 +1,4 @@
-const Comment = require("../models/commemt.ja");
+const Comment = require("../models/comment.js");
 const Article = require("../models/article.js");
 
 // ---------- helpers ----------

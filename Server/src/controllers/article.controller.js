@@ -1,6 +1,7 @@
 const Article = require("../models/article");
 const mongoose = require("mongoose")
 const Category = require("../models/category")
+const Review = require("../models/review");
 const generateUniqueSlug = require("../utils/gernerateUniqueSlug");
 
 
@@ -239,7 +240,7 @@ const getMyArticles = async (req, res) => {
         return res.status(200).json({
             success: true,
             count: articles.length,
-            data: articles,
+            data,
         });
     } catch (error) {
         console.error("Get My Articles Error:", error);
@@ -539,20 +540,28 @@ const returnArticleToReview = async (req, res) => {
 
 const getReviewQueue = async (req, res) => {
     try {
-        const [pending, decided] = await Promise.all([
+        const [pending, decided, statusRows] = await Promise.all([
             Article.find({ status: { $in: ["submitted", "under_review"] } })
                 .populate("author", "fullName")
                 .populate("category", "name slug")
                 .sort({ updatedAt: 1 }),
-            Article.find({ status: { $in: ["published", "changes_requested", "rejected"] } })
+            Article.find({ status: { $in: ["approved", "published", "changes_requested", "rejected"] } })
                 .select("-body")
                 .populate("author", "fullName")
                 .populate("category", "name slug")
                 .sort({ updatedAt: -1 })
                 .limit(50),
+            Article.aggregate([
+                { $group: { _id: "$status", count: { $sum: 1 } } },
+            ]),
         ]);
 
-        res.status(200).json({ success: true, data: { pending, decided } });
+        const counts = {};
+        statusRows.forEach(({ _id, count }) => {
+            counts[_id] = count;
+        });
+
+        res.status(200).json({ success: true, data: { pending, decided, counts } });
     } catch (error) {
         console.error("Get Review Queue Error:", error);
         res.status(500).json({ success: false, message: "Server error" });

@@ -2,6 +2,8 @@ const User = require("../models/users.js");
 const RoleRequest = require("../models/rolerequest.js");
 const generateToken = require("../utils/generateToken.js");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
+const RevokedToken = require("../models/revokedToken.js");
 
 const registerUser = async (req, res) => {
     try {
@@ -154,5 +156,34 @@ const getMe = (req, res) => {
     })
 }
 
+const logoutUser = async (req, res) => {
+    try {
+        const expiresAt = req.tokenPayload?.exp
+            ? new Date(req.tokenPayload.exp * 1000)
+            : null;
 
-module.exports = { registerUser, loginUser, getMe };
+        if (!expiresAt || Number.isNaN(expiresAt.getTime())) {
+            return res.status(400).json({
+                success: false,
+                message: "Session expiry is unavailable",
+            });
+        }
+
+        const tokenHash = crypto.createHash("sha256").update(req.token).digest("hex");
+        try {
+            await RevokedToken.create({ tokenHash, expiresAt });
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+        });
+    } catch (error) {
+        console.error("Logout Error:", error);
+        return res.status(500).json({ success: false, message: "Could not end the session" });
+    }
+};
+
+module.exports = { registerUser, loginUser, getMe, logoutUser };

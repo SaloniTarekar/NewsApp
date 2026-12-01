@@ -181,7 +181,7 @@ const createReview = async (req, res) => {
 };
 
 // ---------- 3) PUBLISH ARTICLE ----------
-// PATCH /api/articles/:articleId/publish   (editor or admin)
+// PATCH /api/articles/:articleId/publish   (publisher or admin)
 const publishArticle = async (req, res) => {
     try {
         const article = await Article.findById(req.params.articleId);
@@ -197,6 +197,12 @@ const publishArticle = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Article is already published",
+            });
+        }
+        if (article.status !== ARTICLE_STATUS.APPROVED) {
+            return res.status(409).json({
+                success: false,
+                message: "Only editor-approved articles can be published",
             });
         }
         article.status = ARTICLE_STATUS.PUBLISHED;
